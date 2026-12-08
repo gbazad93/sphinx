@@ -16,6 +16,9 @@ Features added
 Bugs fixed
 ----------
 
+* #6897: LaTeX: separate multiple authors with "; " in the PDF
+  Author metadata.
+  Patch by Bobby Azad
 * #14797: Add missing hyphen to CVE and CWE role formats.
   Patch by Hugo van Kemenade
 * #14822: LaTeX: duplicate destination warnings for wrapped long

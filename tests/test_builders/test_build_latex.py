@@ -317,6 +317,30 @@ def test_latex_basic_howto(app: SphinxTestApp) -> None:
     'latex',
     testroot='basic',
     confoverrides={
+        'latex_documents': [
+            ('index', 'test.tex', 'A Title', 'Alice \\and Bob', 'manual'),
+        ],
+    },
+)
+def test_latex_multiple_authors_pdf_metadata_separator(app: SphinxTestApp) -> None:
+    # ``\and`` in the author string is typeset on the title page by the
+    # robust command. PDF Author metadata redefines it locally to "; ".
+    app.build(force_all=True)
+    result = (app.outdir / 'test.tex').read_text(encoding='utf8')
+    assert r'\author{Alice \and Bob}' in result
+
+    for cls_name in ('sphinxmanual.cls', 'sphinxhowto.cls'):
+        cls = (app.outdir / cls_name).read_text(encoding='utf8')
+        assert r'\DeclareRobustCommand{\and}{%' in cls
+        assert r'\def\endgraf{ }\def\and{; }%' in cls
+        assert r'\def\and{\& }' not in cls
+        assert r'\hypersetup{pdfauthor={\@author}, pdftitle={\@title}}%' in cls
+
+
+@pytest.mark.sphinx(
+    'latex',
+    testroot='basic',
+    confoverrides={
         'language': 'ja',
         'latex_documents': [('index', 'test.tex', 'title', 'author', 'manual')],
     },

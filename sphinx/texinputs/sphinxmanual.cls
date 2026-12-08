@@ -53,7 +53,7 @@
     \let\footnoterule\relax
     \noindent\rule{\textwidth}{1pt}\par
       \begingroup % for PDF information dictionary
-       \def\endgraf{ }\def\and{\& }%
+       \def\endgraf{ }\def\and{; }% separate authors in PDF info (#6897)
        \pdfstringdefDisableCommands{\def\\{, }}% overwrite hyperref setup
        \hypersetup{pdfauthor={\@author}, pdftitle={\@title}}%
       \endgroup
