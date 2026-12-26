@@ -803,3 +803,23 @@ def test_default_role2(app: SphinxTestApp) -> None:
     assert_node(extract_node(doctree, 0, 1), nodes.paragraph)
     assert_node(extract_node(doctree, 0, 1, 0), nodes.inline, classes=['guilabel'])
     assert_node(extract_node(doctree, 0, 1, 1), nodes.Text)
+
+
+@pytest.mark.sphinx('dummy', testroot='default_role_leak')
+def test_default_role_does_not_leak_to_later_documents(app: SphinxTestApp) -> None:
+    # Regression test for #13904: a ``default-role`` directive in an earlier
+    # document must not leave the default role registered for later documents.
+    app.build(force_all=True)
+
+    doctree = app.env.get_doctree('aaa')
+    assert isinstance(doctree[0], nodes.section)
+    assert_node(extract_node(doctree, 0, 1), nodes.paragraph)
+    assert_node(extract_node(doctree, 0, 1, 0), addnodes.index)
+    assert_node(extract_node(doctree, 0, 1, 1), nodes.target)
+    assert_node(extract_node(doctree, 0, 1, 2), nodes.reference, classes=['pep'])
+
+    doctree = app.env.get_doctree('index')
+    assert isinstance(doctree[0], nodes.section)
+    assert_node(extract_node(doctree, 0, 1), nodes.paragraph)
+    assert_node(extract_node(doctree, 0, 1, 0), nodes.title_reference)
+    assert extract_node(doctree, 0, 1, 0).astext() == 'foo'

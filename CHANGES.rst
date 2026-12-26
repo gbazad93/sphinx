@@ -16,6 +16,9 @@ Features added
 Bugs fixed
 ----------
 
+* #13904: Fix ``SphinxError: cannot determine default role!`` when a document
+  contains interpreted text without a role after an earlier document used the
+  ``default-role`` directive.
 * #14797: Add missing hyphen to CVE and CWE role formats.
   Patch by Hugo van Kemenade
 * #14822: LaTeX: duplicate destination warnings for wrapped long

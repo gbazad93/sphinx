@@ -5,7 +5,7 @@ from __future__ import annotations
 import os
 import re
 import warnings
-from contextlib import contextmanager, nullcontext
+from contextlib import contextmanager
 from copy import copy
 from pathlib import Path
 from typing import TYPE_CHECKING
@@ -862,7 +862,7 @@ def _parse_str_to_doctree(
     content: str,
     *,
     filename: Path,
-    default_role: str = '',
+    default_role: str | None = None,
     default_settings: Mapping[str, Any],
     env: BuildEnvironment,
     events: EventManager | None = None,
@@ -897,11 +897,12 @@ def _parse_str_to_doctree(
     # https://github.com/sphinx-doc/sphinx/issues/13713
     transformer.components['writer'] = _DummyWriter()  # type: ignore[index]
 
-    if default_role:
-        default_role_cm = rst.default_role(env.current_document.docname, default_role)
-    else:
-        default_role_cm = nullcontext()  # type: ignore[assignment]
-    with sphinx_domains(env), default_role_cm:
+    # Always enter the default-role context so a ``.. default-role::`` directive
+    # cannot leak into later documents.  See #13904.
+    with (
+        sphinx_domains(env),
+        rst.default_role(env.current_document.docname, default_role or ''),
+    ):
         # TODO: Move the stanza below to Builder.read_doc(), within
         #       a sphinx_domains() context manager.
         #       This will require changes to IntersphinxDispatcher and/or
