@@ -7,10 +7,16 @@ source file translated by test_build.
 from __future__ import annotations
 
 import sys
+from typing import TYPE_CHECKING
 
 import pytest
 
-from tests.test_ext_autodoc.autodoc_util import do_autodoc
+from tests.test_ext_autodoc.autodoc_util import FakeEvents, do_autodoc
+
+if TYPE_CHECKING:
+    from typing import Any
+
+    from sphinx.application import Sphinx
 
 pytestmark = pytest.mark.usefixtures('inject_autodoc_root_into_sys_path')
 
@@ -210,5 +216,46 @@ def test_slice_function_arg() -> None:
         '',
         '.. py:function:: slice_arg_func(arg: float64[:, :])',
         '   :module: target.functions',
+        '',
+    ]
+
+
+def test_builtin_alias_signature_from_event_handler() -> None:
+    """Documenting an alias of builtin ``next`` must accept a handler signature.
+
+    ``inspect.signature(next)`` fails on recent Python versions, and the
+    builtin docstring starts with ``next(...)`` rather than the alias name,
+    so autodoc extracts no signature.  An ``autodoc-process-signature``
+    handler may still supply one (as numpydoc does for ``six.advance_iterator``).
+    """
+
+    def process_signature(
+        _app: Sphinx,
+        _what: str,
+        _name: str,
+        _obj: Any,
+        _options: Any,
+        args: str | None,
+        _retann: str,
+    ) -> tuple[str, str] | None:
+        if args is None:
+            return '(iterator[, default])', ''
+        return None
+
+    events = FakeEvents()
+    events.connect('autodoc-process-signature', process_signature)
+
+    actual = do_autodoc(
+        'function', 'target.builtin_alias.advance_iterator', events=events
+    )
+    assert actual == [
+        '',
+        '.. py:function:: advance_iterator(iterator[, default])',
+        '   :module: target.builtin_alias',
+        '',
+        '   next(iterator[, default])',
+        '',
+        '   Return the next item from the iterator.  If default is given and the',
+        '   iterator is exhausted, it is returned instead of raising StopIteration.',
         '',
     ]

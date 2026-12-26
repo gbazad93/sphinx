@@ -16,6 +16,9 @@ Features added
 Bugs fixed
 ----------
 
+* #14305: autodoc: Fix ``IndexError`` when an ``autodoc-process-signature``
+  handler supplies a signature for an object whose signature could not be
+  introspected, such as ``six.advance_iterator``.
 * #14797: Add missing hyphen to CVE and CWE role formats.
   Patch by Hugo van Kemenade
 * #14822: LaTeX: duplicate destination warnings for wrapped long
